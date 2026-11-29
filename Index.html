@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Inschrijven voor de klaverjasclub</title>
+<style>
+:root{--bg:#f6f1e7;--card:#ffffff;--text:#1d2a23;--muted:#5b675f;--accent:#1f6b43;--accent-text:#ffffff;--border:#cfc8b8;--danger:#b3261e;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16201a;--card:#1f2c24;--text:#eef2ec;--muted:#a9b6ad;--accent:#5fbf86;--accent-text:#0d1a12;--border:#3a4a40;--danger:#ff8a80}}
+:root[data-theme="dark"]{--bg:#16201a;--card:#1f2c24;--text:#eef2ec;--muted:#a9b6ad;--accent:#5fbf86;--accent-text:#0d1a12;--border:#3a4a40;--danger:#ff8a80}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;font-size:18px;line-height:1.5}
+main{max-width:560px;margin:0 auto;padding:24px 18px 40px}
+h1{font-size:28px;line-height:1.2;margin:0 0 6px}
+.suits{font-size:34px;letter-spacing:6px;margin:0 0 6px}
+p.lead{color:var(--muted);margin:0 0 20px}
+form{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px}
+label{display:block;font-weight:bold;margin:16px 0 6px}
+label:first-of-type{margin-top:0}
+.hint{font-weight:normal;color:var(--muted);font-size:15px}
+input,select,textarea{width:100%;font:inherit;color:var(--text);background:var(--bg);border:2px solid var(--border);border-radius:10px;padding:12px}
+input:focus,select:focus,textarea:focus{outline:3px solid var(--accent);border-color:var(--accent)}
+textarea{min-height:90px;resize:vertical}
+button{width:100%;margin-top:22px;font:inherit;font-weight:bold;font-size:20px;background:var(--accent);color:var(--accent-text);border:0;border-radius:12px;padding:16px;cursor:pointer}
+.err{color:var(--danger);font-size:16px;margin-top:6px;min-height:0}
+.note{display:none;margin-top:18px;padding:14px;border-radius:12px;border:2px solid var(--accent)}
+.note.show{display:block}
+.small{color:var(--muted);font-size:15px;margin-top:16px}
+</style>
+</head>
+<body>
+<main>
+  <div class="suits" aria-hidden="true">♠ ♥ ♣ ♦</div>
+  <h1>Inschrijven voor de klaverjasclub</h1>
+  <p class="lead">Vul hieronder uw gegevens in en druk op “Inschrijving versturen”. Uw e-mailprogramma opent dan met alles al ingevuld. U hoeft alleen nog op “Verzenden” te drukken.</p>
+
+  <form id="f" novalidate>
+    <label for="naam">Uw naam</label>
+    <input id="naam" name="naam" type="text" autocomplete="name" required>
+    <div class="err" id="e-naam"></div>
+
+    <label for="tel">Telefoonnummer</label>
+    <input id="tel" name="tel" type="tel" autocomplete="tel" required>
+    <div class="err" id="e-tel"></div>
+
+    <label for="mail">E-mailadres <span class="hint">(als u dat heeft)</span></label>
+    <input id="mail" name="mail" type="email" autocomplete="email">
+
+    <label for="niveau">Hoe goed bent u in klaverjassen?</label>
+    <select id="niveau" name="niveau" required>
+      <option value="">Maak een keuze…</option>
+      <option>Beginner</option>
+      <option>Gemiddeld</option>
+      <option>Gevorderd</option>
+      <option>Topper</option>
+    </select>
+    <div class="err" id="e-niveau"></div>
+
+    <label for="opm">Opmerkingen <span class="hint">(bijvoorbeeld: welke dag past u het best)</span></label>
+    <textarea id="opm" name="opm"></textarea>
+
+    <button type="submit">Inschrijving versturen</button>
+
+    <div class="note" id="note" role="status">
+      Uw e-mailprogramma had nu moeten openen. Gebeurde er niets? Stuur dan zelf een mail naar
+      <strong id="adres"></strong> met uw naam, telefoonnummer en niveau.
+    </div>
+  </form>
+  <p class="small">Uw gegevens worden alleen gebruikt voor de klaverjasclub.</p>
+</main>
+
+<script>
+(function(){
+  var TO = "rinsevg@gmail.com";
+  document.getElementById("adres").textContent = TO;
+  var f = document.getElementById("f");
+  function v(id){ return document.getElementById(id).value.trim(); }
+  function setErr(id, msg){ document.getElementById("e-"+id).textContent = msg; }
+  f.addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var naam = v("naam"), tel = v("tel"), mail = v("mail"), niveau = v("niveau"), opm = v("opm");
+    var ok = true;
+    setErr("naam",""); setErr("tel",""); setErr("niveau","");
+    if(!naam){ setErr("naam","Vul uw naam in."); ok = false; }
+    if(!tel){ setErr("tel","Vul uw telefoonnummer in."); ok = false; }
+    if(!niveau){ setErr("niveau","Kies uw niveau."); ok = false; }
+    if(!ok) return;
+    var body = "Nieuwe inschrijving klaverjasclub\n\n" +
+      "Naam: " + naam + "\n" +
+      "Telefoonnummer: " + tel + "\n" +
+      "E-mailadres: " + (mail || "-") + "\n" +
+      "Niveau: " + niveau + "\n" +
+      "Opmerkingen: " + (opm || "-") + "\n";
+    var url = "mailto:" + TO + "?subject=" + encodeURIComponent("Inschrijving klaverjasclub: " + naam) +
+      "&body=" + encodeURIComponent(body);
+    document.getElementById("note").classList.add("show");
+    window.location.href = url;
+  });
+})();
+</script>
+</body>
+</html>
